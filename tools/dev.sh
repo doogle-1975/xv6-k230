@@ -79,6 +79,10 @@ case ${1:-help} in
     /usr/bin/python3 tools/image/sd_image.py .local/k230-sd-portable/full.img --fs .local/k230-sd-portable/fs.img
     exec /usr/bin/python3 tests/qemu/smoke.py --machine k230 --qemu "${SD_QEMU:-$qemu}" --firmware "$firmware" --kernel .local/k230-sd-portable/kernel.elf --dtb .local/k230-sd-portable/k230.dtb --sd-image .local/k230-sd-portable/full.img --log .local/k230-sd-portable/full.log --suite full
     ;;
+  build-sd-card)
+    "$0" build-sd-portable
+    exec /usr/bin/python3 tools/image/build_sd_card.py "${@:2}"
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -98,6 +102,7 @@ Development entries available at this checkpoint:
   build-sd / build-sd-model / build-sd-portable
   test-sdportable
   test-sdportable-full
+  build-sd-card
 See README.md for this checkpoint.
 HELP
     ;;

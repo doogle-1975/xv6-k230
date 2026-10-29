@@ -5,7 +5,7 @@ entry.S 保存固件参数、清 BSS 并建立 16 KiB 启动栈；boot.c 检查 
 | 入口 | 根后端与输出 |
 | --- | --- |
 | build-k230 / smoke-k230 | RAM disk，.local/k230；用于排除 SD 问题，文件随重启丢失 |
-| build-sd-portable | SD 持久化；.local/k230-sd-portable |
+| build-sd-portable / build-sd-card | SD 持久化；前者 .local/k230-sd-portable，后者生成完整交付布局 |
 | probe / probe-smoke | 独立 S-mode/SBI TIME 探针；实板/模型分别输出 .local/probe-k230、.local/probe-k230-qemu |
 | sdprobe / sdprobe-model | 独立 PIO/GPT bring-up；实板/模型分别输出 .local/sdprobe、.local/sdprobe-qemu |
 
