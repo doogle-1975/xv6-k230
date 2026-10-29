@@ -43,6 +43,24 @@ case ${1:-help} in
     "$0" build-k230
     exec /usr/bin/python3 tests/qemu/boot_guards.py --qemu "$qemu" --firmware "$firmware"
     ;;
+  test-sdpio)
+    mkdir -p .local/tests
+    gcc -std=c11 -O2 -Wall -Wextra -Werror -I. -fsanitize=address,undefined -o .local/tests/sd-pio tests/host/sd_pio_test.c platform/k230/sd_pio.c
+    ASAN_OPTIONS=detect_leaks=0 exec .local/tests/sd-pio
+    ;;
+  sdprobe|sdprobe-model)
+    source tools/env.sh
+    sd_platform=k230
+    if [[ $1 == sdprobe-model ]]; then sd_platform=k230-qemu; fi
+    make -f platform/k230/sdprobe/Makefile "TOOLPREFIX=$toolprefix" "PLATFORM=$sd_platform"
+    if [[ $1 == sdprobe-model ]]; then
+      exec /usr/bin/python3 tests/qemu/sdprobe.py --qemu "${SD_QEMU:-$qemu}" --firmware "$firmware"
+    fi
+    ;;
+  test-host)
+    "$0" test-sdpio
+    exec /usr/bin/python3 -m unittest discover -s tests/host -p 'test_*.py' -v
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -55,6 +73,9 @@ Development entries available at this checkpoint:
   probe / probe-smoke
   build-k230 / smoke-k230 / test-k230-full
   test-boot-guards
+  test-sdpio
+  sdprobe / sdprobe-model
+  test-host
 See README.md for this checkpoint.
 HELP
     ;;
