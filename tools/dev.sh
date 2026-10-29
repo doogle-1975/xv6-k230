@@ -88,6 +88,7 @@ case ${1:-help} in
     source tools/env.sh
     exec /usr/bin/python3 tests/qemu/card_image.py --qemu "${SD_QEMU:-$qemu}" --firmware "$firmware" "${@:2}"
     ;;
+  package-release) exec /usr/bin/python3 tools/image/package_release.py "${@:2}" ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -110,6 +111,7 @@ Development entries available at this checkpoint:
   build-sd-card
   test-model
   test-sd-card
+  package-release
 See README.md for this checkpoint.
 HELP
     ;;

@@ -24,7 +24,7 @@
 | tools/qemu/*、patches/qemu/* | 固定模型获取、第三方补丁、构建与原生 qtest |
 | tools/toolchain/*、tools/build_config.py | 固定工具链下载/校验/私有安装，以及编译器和 flags 缓存失效 |
 | tools/firmware/*、tools/env.sh | 固件目录校验、内置源码可选重建和工具链自动选择 |
-| tools/image/* | 当前的固件格式与合成GPT镜像；整卡交付工具随后引入 |
+| tools/image/* | 合成磁盘、整卡镜像/烧录/交付工具 |
 | tests/host/*、tests/qemu/* | 解析器和协议故障注入、真实内核模型测试与独立读回 |
 
 工具和镜像的操作说明放在 docs/guides，测试时生成的日志留在 .local/ 供排错。平台相关 C/汇编保持在原源码位置。
