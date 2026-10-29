@@ -1,19 +1,12 @@
-on: [push, pull_request]
-
+name: host-and-virt
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   linux:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-riscv clang-format bc
-      - run: make fmt && git diff --exit-code
-      - run: make kernel/kernel fs.img
-      - run: ./test-xv6.py usertests
-      - run: ./test-xv6.py crash
-
-  macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: brew install riscv64-elf-gcc
-      - run: make kernel/kernel fs.img
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-misc device-tree-compiler bc
+      - run: ./tools/dev.sh test-host
+      - run: ./tools/dev.sh smoke

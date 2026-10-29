@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 case ${1:-help} in
   prepare-qemu) exec /usr/bin/python3 tools/qemu/manage.py prepare "${@:2}" ;;
-  test-qemu) exec /usr/bin/python3 tools/qemu/manage.py qtest "${@:2}" ;;
+  test-qemu) exec /usr/bin/python3 tests/qemu/run.py "${@:2}" ;;
   prepare-toolchain) exec /usr/bin/python3 tools/toolchain/prepare.py "${@:2}" ;;
   build|smoke)
     source tools/env.sh
@@ -83,6 +83,11 @@ case ${1:-help} in
     "$0" build-sd-portable
     exec /usr/bin/python3 tools/image/build_sd_card.py "${@:2}"
     ;;
+  test-model) exec /usr/bin/python3 tests/qemu/run.py --model-only "${@:2}" ;;
+  test-sd-card)
+    source tools/env.sh
+    exec /usr/bin/python3 tests/qemu/card_image.py --qemu "${SD_QEMU:-$qemu}" --firmware "$firmware" "${@:2}"
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -103,6 +108,8 @@ Development entries available at this checkpoint:
   test-sdportable
   test-sdportable-full
   build-sd-card
+  test-model
+  test-sd-card
 See README.md for this checkpoint.
 HELP
     ;;

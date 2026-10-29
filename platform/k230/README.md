@@ -17,4 +17,4 @@ sdprobe 复用生产 sd_pio.c，不开启卡数据写入。模型使用合成4 G
 
 探针使用仓库内置OpenSBI；QEMU用ELF按地址0加载，不能任意用raw bin替换-bios参数。它们用于分层诊断，不能替代完整内核、SD根或实板启动验收。
 
-[环境与QEMU](../../docs/guides/build.md)、[设计](../../docs/design.md)、[代码讲解](../../docs/implementation.md)、测试与验收。
+[环境与QEMU](../../docs/guides/build.md)、[设计](../../docs/design.md)、[代码讲解](../../docs/implementation.md)、[测试与验收](../../docs/guides/testing.md)。
