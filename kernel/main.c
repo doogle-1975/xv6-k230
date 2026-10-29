@@ -30,7 +30,7 @@ main()
     kvminithart();      // turn on paging
 #ifdef K230
     extern char end[];
-    printk("k230: Sv39 active satp=0x%lx free=[0x%lx,0x%lx)\n",
+    printk("k230: Sv39 active satp=0x%lx pool=[0x%lx,0x%lx) excluding reservations\n",
            r_satp(), (uint64)end, (uint64)PHYSTOP);
 #endif
     procinit();         // process table

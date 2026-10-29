@@ -6,6 +6,10 @@
 
 uint64 k230_boot_hart, k230_dtb, k230_timebase;
 uint k230_plic_context;
+struct k230_reserved_range k230_reserved[K230_MAX_RESERVED];
+uint k230_reserved_count, k230_pool_pages;
+static uint dtb_size, dtb_hash;
+extern char end[];
 
 static void
 earlyputs(const char *s)
@@ -93,6 +97,63 @@ overlaps(uint64 base, uint64 size, uint64 lo, uint64 hi)
   return size && base < hi && base + size > lo;
 }
 
+static void
+reserve(uint64 base, uint64 bytes)
+{
+  if (!overlaps(base, bytes, KERNBASE, PHYSTOP))
+    return;
+  if (overlaps(base, bytes, KERNBASE, (uint64)end))
+    bootfail("DTB reservation overlaps kernel image");
+  uint64 lo = PGROUNDDOWN(base);
+  uint64 hi = base + bytes;
+  if (hi > PHYSTOP)
+    hi = PHYSTOP;
+  hi = PGROUNDUP(hi);
+  // Merge here as well as at the end, so repeated overlapping descriptions
+  // don't consume slots. All stored intervals are inside the fixed pool.
+  for (uint i = 0; i < k230_reserved_count;) {
+    struct k230_reserved_range r = k230_reserved[i];
+    if (lo <= r.end && hi >= r.start) {
+      if (r.start < lo)
+        lo = r.start;
+      if (r.end > hi)
+        hi = r.end;
+      k230_reserved[i] = k230_reserved[--k230_reserved_count];
+      i = 0;
+    } else
+      i++;
+  }
+  if (k230_reserved_count == K230_MAX_RESERVED)
+    bootfail("too many DTB reserved ranges");
+  k230_reserved[k230_reserved_count++] = (struct k230_reserved_range){lo, hi};
+}
+
+int
+k230_page_reserved(uint64 pa)
+{
+  for (uint i = 0; i < k230_reserved_count; i++)
+    if (pa >= k230_reserved[i].start && pa < k230_reserved[i].end)
+      return 1;
+  return 0;
+}
+
+static uint
+hash_dtb(void)
+{
+  const uchar *p = (const uchar *)k230_dtb;
+  uint hash = 2166136261U;
+  for (uint i = 0; i < dtb_size; i++)
+    hash = (hash ^ p[i]) * 16777619U;
+  return hash;
+}
+
+void
+k230_check_dtb(void)
+{
+  if (hash_dtb() != dtb_hash)
+    panic("DTB overwritten during page allocator initialization");
+}
+
 struct node {
   const char *name;
   const uchar *reg;
@@ -102,8 +163,8 @@ struct node {
   int cpu, memory, plic, dynamic;
 };
 
-// Deliberately narrow boot contract: 64-bit RAM/reserved ranges, one active
-// CPU and one K230 PLIC. Reject unsupported descriptions before freeing pages.
+// Deliberately narrow boot contract: 64-bit fixed RAM/reserved ranges, one
+// active CPU and one K230 PLIC. Exclude reservations before freeing pages.
 static void
 read_dtb(uint64 address)
 {
@@ -118,16 +179,14 @@ read_dtb(uint64 address)
       size > total - off || strings > total || strsize > total - strings ||
       rsv < 40 || rsv > total || (rsv & 7))
     bootfail("invalid DTB bounds");
-  if (overlaps(address, total, KERNBASE, PHYSTOP))
-    bootfail("DTB overlaps early memory pool");
+  reserve(address, total);
   for (;;) {
     if (total - rsv < 16)
       bootfail("unterminated DTB reserve map");
     uint64 base = be64(fdt + rsv), bytes = be64(fdt + rsv + 8);
     if (!base && !bytes)
       break;
-    if (overlaps(base, bytes, KERNBASE, PHYSTOP))
-      bootfail("DTB reservation overlaps early memory pool");
+    reserve(base, bytes);
     rsv += 16;
   }
 
@@ -187,6 +246,8 @@ read_dtb(uint64 address)
         n->irqsize = len;
       } else if (same(name, "size"))
         n->dynamic = 1;
+      else if (same(n->name, "reserved-memory") && same(name, "ranges") && len)
+        bootfail("translated reserved memory is unsupported");
       p = fdt + (((p + len - fdt) + 3) & ~3UL);
     } else if (token == 2) { // FDT_END_NODE
       if (depth < 0)
@@ -223,8 +284,8 @@ read_dtb(uint64 address)
             bootfail("DTB memory overflow");
           if (n->memory && base <= KERNBASE && base + bytes >= PHYSTOP)
             memory_ok = 1;
-          if (reserved && overlaps(base, bytes, KERNBASE, PHYSTOP))
-            bootfail("reserved-memory overlaps early memory pool");
+          if (reserved)
+            reserve(base, bytes);
         }
       }
       depth--;
@@ -248,6 +309,17 @@ read_dtb(uint64 address)
   }
   if (found != 1 || k230_plic_context >= 2)
     bootfail("unsupported single-core PLIC context");
+  for (uint i = 1; i < k230_reserved_count; i++) {
+    struct k230_reserved_range r = k230_reserved[i];
+    uint j = i;
+    while (j && k230_reserved[j - 1].start > r.start) {
+      k230_reserved[j] = k230_reserved[j - 1];
+      j--;
+    }
+    k230_reserved[j] = r;
+  }
+  dtb_size = total;
+  dtb_hash = hash_dtb();
 }
 
 struct sbi_ret { long error, value; };

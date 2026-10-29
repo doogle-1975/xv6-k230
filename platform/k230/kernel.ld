@@ -30,5 +30,5 @@ SECTIONS {
   } :data
   . = ALIGN(4096);
   PROVIDE(end = .);
-  ASSERT(end < 0x1000000, "kernel leaves too little of the initial 32 MiB pool")
+  ASSERT(end < 0x1000000, "kernel overlaps the 16 MiB compressed transfer staging area")
 }

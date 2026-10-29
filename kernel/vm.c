@@ -7,6 +7,9 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "fs.h"
+#ifdef K230
+#include "platform/k230/board.h"
+#endif
 
 /*
  * the kernel's page table.
@@ -41,8 +44,20 @@ kvmmake(void)
   kvmmap(kpgtbl, KERNBASE, KERNBASE, (uint64)etext - KERNBASE, PTE_R | PTE_X);
 
   // map kernel data and the physical RAM we'll make use of.
+#ifdef K230
+  uint64 start = (uint64)etext;
+  for (uint i = 0; i < k230_reserved_count; i++) {
+    uint64 stop = k230_reserved[i].start;
+    if (start < stop)
+      kvmmap(kpgtbl, start, start, stop - start, PTE_R | PTE_W);
+    start = k230_reserved[i].end;
+  }
+  if (start < PHYSTOP)
+    kvmmap(kpgtbl, start, start, PHYSTOP - start, PTE_R | PTE_W);
+#else
   kvmmap(kpgtbl, (uint64)etext, (uint64)etext, PHYSTOP - (uint64)etext,
          PTE_R | PTE_W);
+#endif
 
   // map the trampoline for trap entry/exit to
   // the highest virtual address in the kernel.

@@ -177,11 +177,6 @@ clockintr()
   if (cpuid() == 0) {
     acquire(&tickslock);
     ticks++;
-#ifdef K230
-    if (ticks == 1)
-      printk("k230: first scheduler tick, UART IRQs=%d busy-clears=%d\n",
-             k230_uart_irq_count, k230_uart_busy_clears);
-#endif
     wakeup(&ticks);
     release(&tickslock);
   }

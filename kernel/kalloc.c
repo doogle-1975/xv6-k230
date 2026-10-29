@@ -8,6 +8,9 @@
 #include "spinlock.h"
 #include "riscv.h"
 #include "defs.h"
+#ifdef K230
+#include "platform/k230/board.h"
+#endif
 
 void freerange(void *pa_start, void *pa_end);
 
@@ -28,6 +31,14 @@ kinit()
 {
   initlock(&kmem.lock, "kmem");
   freerange(end, (void *)PHYSTOP);
+#ifdef K230
+  k230_check_dtb();
+  printk("k230: allocator %d pages (%ld bytes), %d reserved ranges\n",
+         k230_pool_pages, (uint64)k230_pool_pages * PGSIZE, k230_reserved_count);
+  for (uint i = 0; i < k230_reserved_count; i++)
+    printk("k230: reserved [0x%lx,0x%lx)\n",
+           k230_reserved[i].start, k230_reserved[i].end);
+#endif
 }
 
 void
@@ -35,8 +46,14 @@ freerange(void *pa_start, void *pa_end)
 {
   char *p;
   p = (char *)PGROUNDUP((uint64)pa_start);
-  for (; p + PGSIZE <= (char *)pa_end; p += PGSIZE)
+  for (; p + PGSIZE <= (char *)pa_end; p += PGSIZE) {
+#ifdef K230
+    if (k230_page_reserved((uint64)p))
+      continue;
+    k230_pool_pages++;
+#endif
     kfree(p);
+  }
 }
 
 // Free the page of physical memory pointed at by pa,
@@ -50,6 +67,10 @@ kfree(void *pa)
 
   if (((uint64)pa % PGSIZE) != 0 || (char *)pa < end || (uint64)pa >= PHYSTOP)
     panic("kfree");
+#ifdef K230
+  if (k230_page_reserved((uint64)pa))
+    panic("kfree reserved page");
+#endif
 
   // Fill with junk to catch dangling refs.
   memset(pa, 1, PGSIZE);

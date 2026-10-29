@@ -18,8 +18,8 @@
 // PHYSTOP -- end RAM used by the kernel
 
 #ifdef K230
-// Fixed early pool: firmware lies below KERNBASE, the DTB lies above PHYSTOP.
-// boot.c validates this pool against the supplied DTB before kinit().
+// Bounded pool: boot.c validates RAM coverage and removes the DTB and every
+// fixed DTB reservation before kinit(). Firmware lies below KERNBASE.
 #define UART0     0x91400000L
 #define UART0_IRQ 16
 #define PLIC                 0xf00000000L
@@ -27,7 +27,7 @@
 #define PLIC_PRIORITY        PLIC
 #define PLIC_PENDING         (PLIC + 0x1000)
 #define KERNBASE 0x200000L
-#define PHYSTOP  0x2000000L
+#define PHYSTOP  0x8000000L
 #else
 // qemu puts UART registers here in physical memory.
 #define UART0     0x10000000L

@@ -18,7 +18,11 @@ def main():
     parser.add_argument('--dtb', default='.local/k230/k230.dtb')
     parser.add_argument('--usertest', action='append', default=[],
                         help='Run this upstream usertests case after the shell checks')
+    parser.add_argument('--suite', choices=('quick', 'full'),
+                        help='Run upstream usertests -q or usertests (up to 30 minutes)')
     args = parser.parse_args()
+    if args.suite and args.usertest:
+        parser.error('--suite and --usertest are mutually exclusive')
     root = Path(__file__).resolve().parents[2]
     log = Path(args.log).resolve()
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -93,6 +97,11 @@ def main():
                 send('usertests ' + name)
                 expect(rb'\r?\nALL TESTS PASSED\r?\n', timeout=180)
                 expect(rb'\$ ')
+            if args.suite:
+                send('usertests -q' if args.suite == 'quick' else 'usertests')
+                expect(rb'\r?\nALL TESTS PASSED\r?\n', timeout=1800)
+                expect(rb'\$ ')
+                stream.write(('\nUSERTESTS SUITE: PASS ' + args.suite + '\n').encode())
             if args.usertest:
                 stream.write(('\nUSERTESTS: PASS ' + ', '.join(args.usertest) + '\n').encode())
             stream.write(b'\nRESULT: PASS (boot, shell, file write/read/remove, pipe)\n')
