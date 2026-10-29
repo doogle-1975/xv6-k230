@@ -54,6 +54,6 @@ GPT 解析器检查保护 MBR、主/备头、CRC、两份分区项、卡容量�
 - Canaan K230 Technical Reference Manual V0.3.1（2024-11-18），未再分发 PDF。
 - 默认固件来源于 [K230 SDK](https://github.com/doogle-1975/k230_linux_sdk) 的 defae778dcf43814713b3b39a9d9a246b311302c；上游为 kendryte/k230_linux_sdk。来源记录不是构建依赖。
 - 板级 Linux c68ba5b7966ff6f905ad829ecd807307b91866c0，DTS k230-canmv-dongshanpi.dts；传递源码已内置。
-- Xin Xie 的 2026-07-29 K230 SDHCI v1 系列，原作者、许可和适配指纹见补丁说明。
+- Xin Xie 的 2026-07-29 K230 SDHCI v1 系列，原作者、许可和适配指纹见[补丁说明](../patches/qemu/README.md)。
 
 主机故障注入、QEMU 系统集成与实板完整启动分别验证；任何一层成功都不扩大为另一层的结论。

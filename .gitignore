@@ -10,3 +10,7 @@ _*
 /user/usys.S
 .gdbinit
 TAGS
+
+.local/
+.cache/
+__pycache__/

@@ -1,0 +1,13 @@
+{
+  "MAINTAINERS": "1880311967adb6390011a56cd5970c1477b1ad4d8cb803372390d11d806eabd5",
+  "docs/system/riscv/k230.rst": "c41f3e0141c8783cbbb6d210b6332117237b925a54bcd712213c5facae38d190",
+  "hw/riscv/Kconfig": "b9aa9839455e9753d595280dbf6455eefcdc647195efb41baaf6ce21fbbaa90c",
+  "hw/riscv/k230.c": "f54eec387b17424e9bac19b734ec08cc1841d1d0b081ee3996bceb43a65bb774",
+  "hw/sd/Kconfig": "b2b02fe5f0989fe32f804587438c78c68cdebf6c21f1bbc6c5a6f7d45805638f",
+  "hw/sd/k230_sdhci.c": "bf6192ad4affdeaec9b82c4d2aecdc873fa7d3c9adb60ed32100b53d37ad353a",
+  "hw/sd/meson.build": "39cbfa6f60687b13173c6a37339990959855de0863464db1f12f049ebebbef59",
+  "include/hw/riscv/k230.h": "8cca3b19b6a99e12c71c952d566490107bc662b7026df96713007da408329a97",
+  "include/hw/sd/k230_sdhci.h": "7d5175678b3c8aa90481420859a4a6cfc3147730cb74d40df9332da8196d64bc",
+  "tests/qtest/k230-sdhci-test.c": "4e1675e3cf8329e08fed80675ff6aa12d938821a339502df825c575d6a374278",
+  "tests/qtest/meson.build": "bde0e59cd45293f75a418905080c7f0fe2b0a4e63d7948068e36b3406893ffbb"
+}

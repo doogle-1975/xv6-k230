@@ -1,0 +1,13 @@
+{
+  "version": "11.1.2",
+  "git_url": "https://gitlab.com/qemu-project/qemu.git",
+  "git_ref": "v11.1.2",
+  "git_commit": "4fc49f46dc95d4a27de2509e7fceb2931e91faeb",
+  "git_ref_source": "https://gitlab.com/qemu-project/qemu/-/tags/v11.1.2",
+  "archive_url": "https://download.qemu.org/qemu-11.1.2.tar.xz",
+  "archive_sha256": "731b5681e4bb18be313231579b8efd0296c5b015fa36dc533874b639ba838016",
+  "archive_signer": "CEACC9E15534EBABB82D3FA03353C9CEF108B584",
+  "patch": "patches/qemu/qemu-11.1.2-backport.patch",
+  "patch_sha256": "907d11385851e22ce7f61e50ecca101cbff62a1345299a935759fe1bec8847bf",
+  "targets": ["qemu-system-riscv64", "tests/qtest/k230-sdhci-test"]
+}
