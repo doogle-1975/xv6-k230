@@ -1,6 +1,6 @@
 # K230 设计与启动约定
 
-目标是在东山派 K230 LPDDR4 上保留 xv6 的教学结构，实现单核 S-mode、Sv39、串口 shell、定时抢占和 SD 持久化，并从独立 SD 卡自动启动。保留 kernel/user/mkfs 上游布局；平台差异集中在 platform/k230。操作步骤见根目录 [README](../README.md)，逐文件实现见代码阅读。
+目标是在东山派 K230 LPDDR4 上保留 xv6 的教学结构，实现单核 S-mode、Sv39、串口 shell、定时抢占和 SD 持久化，并从独立 SD 卡自动启动。保留 kernel/user/mkfs 上游布局；平台差异集中在 platform/k230。操作步骤见根目录 [README](../README.md)，逐文件实现见[代码阅读](implementation.md)。
 
 ## 启动约定
 
