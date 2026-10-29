@@ -12,7 +12,7 @@ CC := $(TOOLPREFIX)gcc
 CFLAGS := -I. -march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany \
           -mno-relax -msmall-data-limit=0 -ffreestanding -fno-builtin -fno-pie \
           -fno-stack-protector -nostdlib -Wall -Wextra -Werror -O2 -g $(PLATFLAGS)
-OBJS := $(OUT)/start.o $(OUT)/main.o $(OUT)/sd_pio.o
+OBJS := $(OUT)/start.o $(OUT)/main.o $(OUT)/sd_pio.o $(OUT)/gpt.o
 $(OBJS): platform/k230/sdprobe/Makefile
 .DEFAULT_GOAL := all
 .PHONY: all
@@ -21,9 +21,11 @@ $(OUT):
 	mkdir -p $@
 $(OUT)/start.o: platform/k230/probe/start.S | $(OUT)
 	$(CC) $(CFLAGS) -c $< -o $@
-$(OUT)/main.o: platform/k230/sdprobe/main.c platform/k230/sd_pio.h | $(OUT)
+$(OUT)/main.o: platform/k230/sdprobe/main.c platform/k230/sd_pio.h platform/k230/gpt.h | $(OUT)
 	$(CC) $(CFLAGS) -c $< -o $@
 $(OUT)/sd_pio.o: platform/k230/sd_pio.c platform/k230/sd_pio.h | $(OUT)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(OUT)/gpt.o: platform/k230/gpt.c platform/k230/gpt.h | $(OUT)
 	$(CC) $(CFLAGS) -c $< -o $@
 $(OUT)/sdprobe.elf: $(OBJS) platform/k230/probe/link.ld
 	$(TOOLPREFIX)ld -T platform/k230/probe/link.ld --defsym=PROBE_BASE=0x200000 -Map=$(OUT)/sdprobe.map -o $@ $(OBJS)

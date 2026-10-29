@@ -1,4 +1,5 @@
 #include "platform/k230/sd_pio.h"
+#include "platform/k230/gpt.h"
 
 #define SD1 0x91581000UL
 #ifdef SD_PROBE_QEMU
@@ -136,6 +137,12 @@ static void readcheck(uint lba, uint expected)
     }
   }
 }
+#ifndef SD_PROBE_QEMU
+static int gptread(void *ctx, uint64 lba, uchar *data)
+{
+  return sd_pio_read(ctx, lba, data);
+}
+#endif
 void probe_main(uint64 hart, uint64 dtb)
 {
 #ifdef SD_PROBE_QEMU
@@ -183,7 +190,23 @@ void probe_main(uint64 hart, uint64 dtb)
 #ifdef SD_PROBE_QEMU
   puts("SD_READONLY_MODEL_PASS (synthetic card image)\n");
 #else
-  puts("SD_READONLY_PASS (three reads, no card-data writes)\n");
+  struct sd_partition part;
+  const char *error;
+  host.trace = 0; // GPT reads are summarized by CRC, not one line per command.
+  if (gpt_rootfs(gptread, &host, host.sectors, &part, &error)) {
+    puts("SD_GPT_FAIL "); puts(error); puts("\n");
+    if (!host.ready)
+      fail();
+    halt();
+  }
+  puts("GPT rootfs first="); hex(part.first); puts(" last="); hex(part.last);
+  puts(" primary CRC="); hex(part.primary_crc); puts(" backup CRC="); hex(part.backup_crc);
+  puts(" array CRC="); hex(part.array_crc); puts("\nGUID=");
+  for (uint i = 0; i < 16; i++) {
+    const char *digits = "0123456789abcdef";
+    putc(digits[part.guid[i] >> 4]); putc(digits[part.guid[i] & 15]);
+  }
+  puts("\nSD_GPT_READONLY_PASS (both GPT copies checked, no card-data writes)\n");
 #endif
   halt();
 }

@@ -59,8 +59,10 @@ case ${1:-help} in
     ;;
   test-host)
     "$0" test-sdpio
+    "$0" test-gpt
     exec /usr/bin/python3 -m unittest discover -s tests/host -p 'test_*.py' -v
     ;;
+  test-gpt) exec /usr/bin/python3 tests/host/run_gpt.py ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -76,6 +78,7 @@ Development entries available at this checkpoint:
   test-sdpio
   sdprobe / sdprobe-model
   test-host
+  test-gpt
 See README.md for this checkpoint.
 HELP
     ;;

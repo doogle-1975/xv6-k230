@@ -14,5 +14,6 @@
 - `test-sdpio`
 - `sdprobe` / `sdprobe-model`
 - `test-host`
+- `test-gpt`
 
 目标与启动约定见 [设计](docs/design.md)。每个入口使用当前提交中的代码；未列出的后续功能尚未引入。
