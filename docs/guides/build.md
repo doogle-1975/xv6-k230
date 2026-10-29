@@ -1,6 +1,21 @@
-# QEMU 准备
+# 工具链与QEMU准备
 
-安装 Git、GCC/G++、make、ninja-build、pkg-config、系统 Python/venv 和 glib/pixman/zlib/fdt 开发包后，运行 ./tools/dev.sh prepare-qemu，再运行 test-qemu 执行3项原生qtest。
+当前可先运行prepare-toolchain、prepare-qemu，再用build/smoke验证上游virt基线。
+
+## 工具链
+
+默认是 Linux x86_64 的 Xuantie V3.0.2 B-20250410（GCC 14.1.1/binutils 2.42），从[嘉楠下载站](https://download.kendryte.com/k230/downloads/dl/gcc/Xuantie-900-gcc-linux-6.6.0-glibc-x86_64-V3.0.2-20250410.tar.gz)获取。tools/toolchain/lock.json 锁定归档 SHA256、SDK 安装配方中的 MD5 和关键可执行文件指纹。SHA256 来自原测试所用归档，不冒称厂商发布了数字签名。
+
+```sh
+./tools/dev.sh prepare-toolchain --archive /path/to/Xuantie-900-gcc-linux-6.6.0-glibc-x86_64-V3.0.2-20250410.tar.gz
+# 镜像站仍须提供完全相同的归档：
+./tools/dev.sh prepare-toolchain --url https://mirror.example/path/to/archive.tar.gz
+```
+
+下载使用 HTTPS、HTTP/1.1、断点续传和重试，缓存在 .cache/toolchains。校验后原子安装到 .local/toolchains，不需要 sudo、不改写 /opt。重复运行检查关键工具、版本、目标与实际 RV64 编译，再复用缓存。
+
+开发入口按显式 TOOLPREFIX → 私有安装 → PATH 中 riscv64-linux-gnu- 选择编译器。直接调用 make 时自行传 TOOLPREFIX。virt、K230 内核及独立探针记录实际编译器指纹/flags，切换配置会使对象缓存失效；更换编译器仍需回归。
+
 
 ## QEMU
 

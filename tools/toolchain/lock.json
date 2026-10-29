@@ -1,0 +1,19 @@
+{
+  "name": "Xuantie-900-gcc-linux-6.6.0-glibc-x86_64-V3.0.2",
+  "archive": "Xuantie-900-gcc-linux-6.6.0-glibc-x86_64-V3.0.2-20250410.tar.gz",
+  "url": "https://download.kendryte.com/k230/downloads/dl/gcc/Xuantie-900-gcc-linux-6.6.0-glibc-x86_64-V3.0.2-20250410.tar.gz",
+  "sha256": "2215e1ffe1b9b9277b1f5af2f61102e83973163404f29b04da7097fdafa9e1b7",
+  "sdk_md5": "8cefc7e94f760eaecc3620ffb238bf4a",
+  "provenance": "SHA256 recorded from the original tested toolchain archive; MD5 matches the SDK installation recipe. Not a vendor-published signature.",
+  "source": "https://www.kendryte.com/k230_linux/zh/v0.6.4/userguide/how_to_build.html",
+  "host": "x86_64-linux",
+  "target": "riscv64-unknown-linux-gnu",
+  "version_marker": "V3.0.2 B-20250410",
+  "tools_sha256": {
+    "bin/riscv64-unknown-linux-gnu-gcc": "76382afdcb7433d0ce2d58c50b20f2716bb4b533f8fea219c6121ac37225f75f",
+    "bin/riscv64-unknown-linux-gnu-ld": "3c58501576ac82d516a56b35ce99f8f709b06cc519b293c13f061649c812aaae",
+    "bin/riscv64-unknown-linux-gnu-as": "2390b1b36fab1f54073ecef5829956c50658f0bb4a6f860e1adc473572fb9d5c",
+    "bin/riscv64-unknown-linux-gnu-objcopy": "e8936b7db4c1a20115321040d328d4248fd54f36c1ac6bfc9ecbe03edcc76adc",
+    "bin/riscv64-unknown-linux-gnu-objdump": "f09b879d12eeed7d4a122fd4f15eb1e36079ce4e020402c1d7d0e8599c8ab76b"
+  }
+}

@@ -4,11 +4,21 @@ cd "$(dirname "$0")/.."
 case ${1:-help} in
   prepare-qemu) exec /usr/bin/python3 tools/qemu/manage.py prepare "${@:2}" ;;
   test-qemu) exec /usr/bin/python3 tools/qemu/manage.py qtest "${@:2}" ;;
+  prepare-toolchain) exec /usr/bin/python3 tools/toolchain/prepare.py "${@:2}" ;;
+  build|smoke)
+    source tools/env.sh
+    make -j"${JOBS:-4}" "TOOLPREFIX=$toolprefix" kernel/kernel fs.img
+    if [[ $1 == smoke ]]; then
+      exec /usr/bin/python3 tests/qemu/smoke.py --qemu "$qemu" --log .local/virt-smoke.log
+    fi
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
   prepare-qemu
   test-qemu
+  prepare-toolchain
+  build / smoke
 See README.md for this checkpoint.
 HELP
     ;;

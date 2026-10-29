@@ -203,3 +203,10 @@ check-qemu-version:
 .PHONY: fmt
 fmt:
 	clang-format -i $(wildcard kernel/*.[ch] user/*.[ch] mkfs/*.c)
+
+# A toolchain switch must invalidate cached objects, even without source edits.
+.PHONY: FORCE_BUILD_CONFIG
+.local/virt-build-config.json: FORCE_BUILD_CONFIG
+	@/usr/bin/python3 tools/build_config.py $@ "$(CC)" "$(CFLAGS)" "$(LDFLAGS)"
+
+$(OBJS) $(ULIB) $(patsubst $U/_%,$U/%.o,$(UPROGS)): .local/virt-build-config.json
