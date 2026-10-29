@@ -29,6 +29,13 @@ case ${1:-help} in
       exec /usr/bin/python3 tests/qemu/probe.py --qemu "$qemu" --firmware "$firmware"
     fi
     ;;
+  build-k230|smoke-k230)
+    source tools/env.sh
+    make -j"${JOBS:-4}" -f platform/k230/Makefile "TOOLPREFIX=$toolprefix"
+    if [[ $1 == smoke-k230 ]]; then
+      exec /usr/bin/python3 tests/qemu/smoke.py --machine k230 --qemu "$qemu" --firmware "$firmware" --log .local/k230-smoke.log
+    fi
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -39,6 +46,7 @@ Development entries available at this checkpoint:
   check-firmware / prepare-firmware
   rebuild-firmware
   probe / probe-smoke
+  build-k230 / smoke-k230
 See README.md for this checkpoint.
 HELP
     ;;

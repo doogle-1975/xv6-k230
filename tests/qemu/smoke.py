@@ -13,6 +13,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--qemu', required=True)
     parser.add_argument('--log', required=True)
+    parser.add_argument('--machine', choices=('virt', 'k230'), default='virt')
+    parser.add_argument('--firmware')
+    parser.add_argument('--dtb', default='.local/k230/k230.dtb')
+    parser.add_argument('--usertest', action='append', default=[],
+                        help='Run this upstream usertests case after the shell checks')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     log = Path(args.log).resolve()
@@ -23,6 +28,12 @@ def main():
                '-global', 'virtio-mmio.force-legacy=false',
                '-drive', 'file=fs.img,if=none,format=raw,id=x0',
                '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0']
+    if args.machine == 'k230':
+        if not args.firmware:
+            parser.error('--firmware is required for k230')
+        command = [args.qemu, '-machine', 'k230', '-bios', args.firmware,
+                   '-kernel', '.local/k230/kernel.elf', '-dtb', args.dtb,
+                   '-m', '2G', '-smp', '1', '-nographic', '-monitor', 'none']
     data = bytearray()
     process = None
     with log.open('wb') as stream:
@@ -41,6 +52,8 @@ def main():
                     if match:
                         del data[:match.end()]
                         return
+                    if b'panic:' in data or b'SOME TESTS FAILED' in data or b'FAILED --' in data:
+                        raise RuntimeError('Kernel panic or usertests failure; see UART log')
                     if time.monotonic() >= deadline:
                         raise RuntimeError('Timed out waiting for ' + repr(pattern))
                     readable, _, _ = select.select([process.stdout], [], [], 0.2)
@@ -74,6 +87,14 @@ def main():
             send('echo XV6_PIPE_OK | cat')
             expect(rb'\r?\nXV6_PIPE_OK\r?\n')
             expect(rb'\$ ')
+            for name in args.usertest:
+                if not re.fullmatch(r'[A-Za-z0-9_]+', name):
+                    raise ValueError('Invalid usertest name')
+                send('usertests ' + name)
+                expect(rb'\r?\nALL TESTS PASSED\r?\n', timeout=180)
+                expect(rb'\$ ')
+            if args.usertest:
+                stream.write(('\nUSERTESTS: PASS ' + ', '.join(args.usertest) + '\n').encode())
             stream.write(b'\nRESULT: PASS (boot, shell, file write/read/remove, pipe)\n')
             print('PASS: boot, shell, file write/read/remove, pipe. Log:', log)
         except Exception as exc:

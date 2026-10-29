@@ -17,6 +17,18 @@
 // end -- start of kernel page allocation area
 // PHYSTOP -- end RAM used by the kernel
 
+#ifdef K230
+// Fixed early pool: firmware lies below KERNBASE, the DTB lies above PHYSTOP.
+// boot.c validates this pool against the supplied DTB before kinit().
+#define UART0     0x91400000L
+#define UART0_IRQ 16
+#define PLIC                 0xf00000000L
+#define PLIC_SIZE            0x400000L
+#define PLIC_PRIORITY        PLIC
+#define PLIC_PENDING         (PLIC + 0x1000)
+#define KERNBASE 0x200000L
+#define PHYSTOP  0x2000000L
+#else
 // qemu puts UART registers here in physical memory.
 #define UART0     0x10000000L
 #define UART0_IRQ 10
@@ -31,6 +43,7 @@
 
 // qemu puts platform-level interrupt controller (PLIC) here.
 #define PLIC                 0x0c000000L
+#define PLIC_SIZE            0x4000000L
 #define PLIC_PRIORITY        (PLIC + 0x0)
 #define PLIC_PENDING         (PLIC + 0x1000)
 #define PLIC_SENABLE(hart)   (PLIC + 0x2080 + (hart) * 0x100)
@@ -42,6 +55,7 @@
 // from physical address 0x80000000 to PHYSTOP.
 #define KERNBASE 0x80000000L
 #define PHYSTOP  (KERNBASE + 128 * 1024 * 1024)
+#endif
 
 // map the trampoline page to the highest address,
 // in both user and kernel space.

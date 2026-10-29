@@ -14,10 +14,19 @@
 // the UART control registers are memory-mapped
 // at address UART0. this macro returns the
 // address of one of the registers.
+#ifdef K230
+#define Reg(reg) ((volatile uint32 *)(UART0 + ((reg) << 2)))
+#else
 #define Reg(reg) ((volatile unsigned char *)(UART0 + (reg)))
+#endif
 
+#ifdef K230
+#define ReadReg(reg)     (io_fence(), *(Reg(reg)))
+#define WriteReg(reg, v) (io_fence(), *(Reg(reg)) = (v), io_fence())
+#else
 #define ReadReg(reg)     (*(Reg(reg)))
 #define WriteReg(reg, v) (*(Reg(reg)) = (v))
+#endif
 
 // the UART control registers.
 // some have different meanings for read vs write.
@@ -37,6 +46,13 @@
 #define LSR             5        // line status register
 #define LSR_RX_READY    (1 << 0) // input is waiting to be read from RHR
 #define LSR_TX_IDLE     (1 << 5) // THR can accept another character to send
+#ifdef K230
+#define DW_USR         31       // 0x7c: reading clears Busy Detect
+#define DW_IIR_BUSY    7
+uint k230_uart_boot_iir;
+uint k230_uart_busy_clears;
+uint k230_uart_irq_count;
+#endif
 
 // for transmission.
 static struct spinlock tx_lock;
@@ -52,6 +68,7 @@ uartinit(void)
   // disable interrupts.
   WriteReg(IER, 0x00);
 
+#ifndef K230
   // special mode to set baud rate.
   WriteReg(LCR, LCR_BAUD_LATCH);
 
@@ -60,16 +77,30 @@ uartinit(void)
 
   // MSB for baud rate of 38.4K.
   WriteReg(1, 0x00);
+#endif
 
+#ifndef K230
   // leave set-baud mode,
   // and set word length to 8 bits, no parity.
   WriteReg(LCR, LCR_EIGHT_BITS);
+#endif
 
   // reset and enable FIFOs.
   WriteReg(FCR, FCR_FIFO_ENABLE | FCR_FIFO_CLEAR);
 
+#ifdef K230
+  // Keep the firmware's LCR/divisor: writing LCR while DW UART is busy can
+  // latch a Busy Detect interrupt. Clear a pre-existing latch via USR.
+  k230_uart_boot_iir = ReadReg(ISR);
+  ReadReg(DW_USR);
+  if ((k230_uart_boot_iir & 0xf) == DW_IIR_BUSY)
+    k230_uart_busy_clears++;
+  // THRE is enabled only for an outstanding asynchronous character.
+  WriteReg(IER, IER_RX_ENABLE);
+#else
   // enable transmit and receive interrupts.
   WriteReg(IER, IER_TX_ENABLE | IER_RX_ENABLE);
+#endif
 
   initlock(&tx_lock, "uart");
 }
@@ -91,9 +122,12 @@ uartwrite(char buf[], int n)
       sleep();
       acquire(&tx_lock);
     }
-    WriteReg(THR, buf[i]);
-    i += 1;
     tx_busy = 1;
+    WriteReg(THR, buf[i]);
+#ifdef K230
+    WriteReg(IER, IER_RX_ENABLE | IER_TX_ENABLE);
+#endif
+    i += 1;
   }
 
   release(&tx_lock);
@@ -142,10 +176,22 @@ uartgetc(void)
 void
 uartintr(void)
 {
+#ifdef K230
+  uint iir = ReadReg(ISR);
+  k230_uart_irq_count++;
+  if ((iir & 0xf) == DW_IIR_BUSY) {
+    ReadReg(DW_USR);
+    k230_uart_busy_clears++;
+  }
+#else
   ReadReg(ISR); // acknowledge the interrupt
+#endif
 
   acquire(&tx_lock);
   if (ReadReg(LSR) & LSR_TX_IDLE) {
+#ifdef K230
+    WriteReg(IER, IER_RX_ENABLE);
+#endif
     // UART finished transmitting; wake up sending thread.
     tx_busy = 0;
     wakeup(&tx_chan);

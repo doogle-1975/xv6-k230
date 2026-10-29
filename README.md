@@ -9,5 +9,6 @@
 - `check-firmware` / `prepare-firmware`
 - `rebuild-firmware`
 - `probe` / `probe-smoke`
+- `build-k230` / `smoke-k230`
 
 目标与启动约定见 [设计](docs/design.md)。每个入口使用当前提交中的代码；未列出的后续功能尚未引入。

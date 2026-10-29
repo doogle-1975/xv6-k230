@@ -5,6 +5,9 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#ifdef K230
+#include "platform/k230/board.h"
+#endif
 
 struct spinlock tickslock;
 uint ticks;
@@ -106,6 +109,11 @@ prepare_return(void)
   // kerneltrap() to usertrap(). because a trap from kernel
   // code to usertrap would be a disaster, turn off interrupts.
   intr_off();
+#ifdef K230
+  // exec, fork and page reuse can replace instructions through kernel mappings.
+  // Synchronize the local I-cache before returning to user code on real C908.
+  icache_fence();
+#endif
 
   // send syscalls, interrupts, and exceptions to uservec in trampoline.S
   uint64 trampoline_uservec = TRAMPOLINE + (uservec - trampoline);
@@ -169,6 +177,11 @@ clockintr()
   if (cpuid() == 0) {
     acquire(&tickslock);
     ticks++;
+#ifdef K230
+    if (ticks == 1)
+      printk("k230: first scheduler tick, UART IRQs=%d busy-clears=%d\n",
+             k230_uart_irq_count, k230_uart_busy_clears);
+#endif
     wakeup(&ticks);
     release(&tickslock);
   }
@@ -176,7 +189,11 @@ clockintr()
   // ask for the next timer interrupt. this also clears
   // the interrupt request. 1000000 is about a tenth
   // of a second.
+#ifdef K230
+  k230_timer_rearm();
+#else
   w_stimecmp(r_time() + 1000000);
+#endif
 }
 
 // check if it's an external interrupt or software interrupt,
@@ -197,8 +214,10 @@ devintr()
 
     if (irq == UART0_IRQ) {
       uartintr();
+#ifndef K230
     } else if (irq == VIRTIO0_IRQ) {
       virtio_disk_intr();
+#endif
     } else if (irq) {
       printk("unexpected interrupt irq=%d\n", irq);
     }

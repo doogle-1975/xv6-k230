@@ -521,11 +521,17 @@ forkret(void)
 
   if (first) {
     first = 0;
+#ifdef K230
+    printk("k230: forkret entered; initializing filesystem\n");
+#endif
 
     // File system initialization must be run in the context of a
     // regular process (e.g., because it calls sleep), and thus cannot
     // be run from main().
     fsinit(ROOTDEV);
+#ifdef K230
+    printk("k230: filesystem ready; loading /init\n");
+#endif
 
     // We can invoke kexec() now that file system is initialized.
     // Put the return value (argc) of kexec into a0.
@@ -533,6 +539,9 @@ forkret(void)
     if (p->trapframe->a0 == -1) {
       panic("exec");
     }
+#ifdef K230
+    printk("k230: /init loaded, user entry=0x%lx\n", p->trapframe->epc);
+#endif
   }
 
   // return to user space, mimicing usertrap()'s return.

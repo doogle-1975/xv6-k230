@@ -95,7 +95,7 @@ bread(uint dev, uint blockno)
 
   b = bget(dev, blockno);
   if (!b->valid) {
-    virtio_disk_rw(b, 0);
+    diskrw(b, 0);
     b->valid = 1;
   }
   return b;
@@ -108,7 +108,7 @@ bwrite(struct buf *b)
 {
   if (!holdingsleep(&b->lock))
     panic("bwrite");
-  virtio_disk_rw(b, 1);
+  diskrw(b, 1);
 }
 
 // Release a locked buffer.
