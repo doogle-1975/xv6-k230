@@ -63,6 +63,22 @@ case ${1:-help} in
     exec /usr/bin/python3 -m unittest discover -s tests/host -p 'test_*.py' -v
     ;;
   test-gpt) exec /usr/bin/python3 tests/host/run_gpt.py ;;
+  build-sd|build-sd-model|build-sd-portable)
+    source tools/env.sh
+    rootfs=${1#build-}
+    exec make -j"${JOBS:-4}" -f platform/k230/Makefile "ROOTFS=$rootfs" "TOOLPREFIX=$toolprefix"
+    ;;
+  test-sdportable)
+    source tools/env.sh
+    "$0" build-sd-portable
+    exec /usr/bin/python3 tests/qemu/sdportable.py --qemu "${SD_QEMU:-$qemu}" --firmware "$firmware"
+    ;;
+  test-sdportable-full)
+    source tools/env.sh
+    "$0" build-sd-portable
+    /usr/bin/python3 tools/image/sd_image.py .local/k230-sd-portable/full.img --fs .local/k230-sd-portable/fs.img
+    exec /usr/bin/python3 tests/qemu/smoke.py --machine k230 --qemu "${SD_QEMU:-$qemu}" --firmware "$firmware" --kernel .local/k230-sd-portable/kernel.elf --dtb .local/k230-sd-portable/k230.dtb --sd-image .local/k230-sd-portable/full.img --log .local/k230-sd-portable/full.log --suite full
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -79,6 +95,9 @@ Development entries available at this checkpoint:
   sdprobe / sdprobe-model
   test-host
   test-gpt
+  build-sd / build-sd-model / build-sd-portable
+  test-sdportable
+  test-sdportable-full
 See README.md for this checkpoint.
 HELP
     ;;

@@ -5,7 +5,7 @@
 #include "platform/k230/sd_pio.h"
 
 struct model {
-  uchar regs[256];
+  uchar regs[256], written[512];
   uint64 ticks;
   uint commands[64], ncommands, power_attempts, fifo_words, lba;
   const char *fault;
@@ -78,10 +78,23 @@ static void writereg(void *ctx, uint off, uint width, uint value)
     store(m, off, 2, value && !is(m, "clock-timeout") ? value | 2 : value & ~2U);
     return;
   }
+  if (off == 0x20) {
+    assert(width == 4 && m->fifo_words < 128 && m->commands[m->ncommands-1] == 24);
+    for (uint j = 0; j < 4; j++)
+      m->written[m->fifo_words * 4 + j] = value >> (j * 8);
+    if (++m->fifo_words == 128) {
+      store(m, 0x24, 4, 0x1f70000);
+      if (!is(m, "write-completion-timeout"))
+        store(m, 0x30, 4, load(m, 0x30, 4) | 2);
+      if (is(m, "write-completion-crc"))
+        store(m, 0x30, 4, load(m, 0x30, 4) | 0x208000);
+    }
+    return;
+  }
   if (off == 0x38)
     assert(width == 4 && value == 0); // never unmask external interrupts.
   if (off == 0x0c)
-    assert(width == 2 && (value == 0 || value == 0x12)); // never DMA/write/multi.
+    assert(width == 2 && (value == 0 || value == 2 || value == 0x12)); // never DMA/multi.
   store(m, off, width, value);
   if (off != 0x0e)
     return;
@@ -97,11 +110,11 @@ static void writereg(void *ctx, uint off, uint width, uint value)
   case 41: assert(flags == 2 && arg == 0x40300000); break;
   case 7: assert(flags == 27 && arg == 0xaaaa0000); break;
   case 3: case 8: case 13: case 55: assert(flags == 26); break;
-  case 17:
+  case 17: case 24:
     assert(flags == 58 && load(m, 0x04, 2) == 512 && load(m, 0x06, 2) == 1);
-    assert(load(m, 0x0c, 2) == 0x12);
+    assert(load(m, 0x0c, 2) == (cmd == 17 ? 0x12 : 2));
     break;
-  default: assert(!"A card-data write or unexpected command was issued");
+  default: assert(!"An unsupported command was issued");
   }
   store(m, 0x10, 4, 0);
   store(m, 0x30, 4, 1);
@@ -136,7 +149,15 @@ static void writereg(void *ctx, uint off, uint width, uint value)
     if (is(m, "r1-error"))
       store(m, 0x10, 4, 0x40000000);
   } else if (cmd == 13) {
-    store(m, 0x10, 4, is(m, "bad-card-state") ? 0x700 : 0x900);
+    store(m, 0x10, 4, is(m, "bad-card-state") ? 0x700 :
+          is(m, "programming-timeout") ? 0xe00 : 0x900);
+    if (is(m, "programming-timeout"))
+      m->ticks += 500000;
+  } else if (cmd == 24) {
+    m->fifo_words = 0;
+    m->lba = arg;
+    store(m, 0x30, 4, is(m, "write-buffer-timeout") ? 1 : 0x11);
+    store(m, 0x24, 4, 0x1f70400);
   } else if (cmd == 17) {
     m->fifo_words = 0;
     m->lba = arg;
@@ -208,5 +229,35 @@ int main(void)
     assert(sd_pio_read(&h, 0, data) == -1 && !h.ready);
     printf("PASS: %s -> %s\n", m.fault, h.stage);
   }
+  setup(&m, &h, 0);
+  assert(sd_pio_init(&h) == 0);
+  before = m.ncommands;
+  assert(sd_pio_write(&h, 0x40000, data) == -1 && m.ncommands == before);
+  setup(&m, &h, 0);
+  assert(sd_pio_init(&h) == 0 && sd_pio_transfer_clock(&h) == 0);
+  assert(sd_pio_allow_writes(&h, 0x40000, 4000) == 0);
+  for (uint i = 0; i < 512; i++) data[i] = (uchar)(i * 13 + 7);
+  assert(sd_pio_write(&h, 0x40000 + 3999, data) == 0);
+  assert(m.lba == 0x40000 + 3999 && m.fifo_words == 128);
+  assert(memcmp(data, m.written, 512) == 0);
+  before = m.ncommands;
+  assert(sd_pio_write(&h, 0x40000 + 4000, data) == -1 && m.ncommands == before);
+  puts("PASS: default read-only, transfer clock, bounded CMD24 FIFO and completion");
+  const char *write_faults[] = {"write-buffer-timeout", "write-completion-timeout",
+                              "write-completion-crc", "programming-timeout"};
+  for (uint i = 0; i < sizeof(write_faults)/sizeof(write_faults[0]); i++) {
+    setup(&m, &h, 0);
+    assert(sd_pio_init(&h) == 0 && sd_pio_allow_writes(&h, 0x40000, 4000) == 0);
+    m.fault = write_faults[i];
+    assert(sd_pio_write(&h, 0x40000, data) == -1 && !h.ready && !h.write_count);
+    printf("PASS: %s -> %s\n", m.fault, h.stage);
+  }
+  const uint64 invalid[][2] = {{0,1},{0x40000,~0UL},{62914560-33,1}};
+  for (uint i = 0; i < 3; i++) {
+    setup(&m, &h, 0);
+    assert(sd_pio_init(&h) == 0);
+    assert(sd_pio_allow_writes(&h, invalid[i][0], invalid[i][1]) == -1);
+  }
+  puts("PASS: GPT metadata and overflowing write windows refused");
   return 0;
 }

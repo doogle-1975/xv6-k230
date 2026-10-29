@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--machine', choices=('virt', 'k230'), default='virt')
     parser.add_argument('--firmware')
     parser.add_argument('--dtb', default='.local/k230/k230.dtb')
+    parser.add_argument('--kernel', help='Override the K230 kernel ELF')
+    parser.add_argument('--sd-image', help='Attach a raw SD image to K230 slot 1')
     parser.add_argument('--usertest', action='append', default=[],
                         help='Run this upstream usertests case after the shell checks')
     parser.add_argument('--suite', choices=('quick', 'full'),
@@ -36,8 +38,10 @@ def main():
         if not args.firmware:
             parser.error('--firmware is required for k230')
         command = [args.qemu, '-machine', 'k230', '-bios', args.firmware,
-                   '-kernel', '.local/k230/kernel.elf', '-dtb', args.dtb,
+                   '-kernel', args.kernel or '.local/k230/kernel.elf', '-dtb', args.dtb,
                    '-m', '2G', '-smp', '1', '-nographic', '-monitor', 'none']
+        if args.sd_image:
+            command += ['-drive', 'if=sd,index=1,format=raw,file=' + str(Path(args.sd_image).resolve())]
     data = bytearray()
     process = None
     with log.open('wb') as stream:

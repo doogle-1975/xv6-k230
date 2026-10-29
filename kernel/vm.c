@@ -31,6 +31,9 @@ kvmmake(void)
 
   // uart registers
   kvmmap(kpgtbl, UART0, UART0, PGSIZE, PTE_R | PTE_W);
+#ifdef K230_SD_ROOT
+  kvmmap(kpgtbl, SD1, SD1, PGSIZE, PTE_R | PTE_W);
+#endif
 
   // virtio mmio disk interface
 #ifndef K230

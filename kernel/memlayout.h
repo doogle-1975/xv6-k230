@@ -22,6 +22,7 @@
 // fixed DTB reservation before kinit(). Firmware lies below KERNBASE.
 #define UART0     0x91400000L
 #define UART0_IRQ 16
+#define SD1       0x91581000L
 #define PLIC                 0xf00000000L
 #define PLIC_SIZE            0x400000L
 #define PLIC_PRIORITY        PLIC

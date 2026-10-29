@@ -7,7 +7,11 @@
 #include "riscv.h"
 #include "defs.h"
 
-#ifdef K230
+#ifdef K230_SD_ROOT
+#include "platform/k230/sd_disk.h"
+void diskinit(void) { k230_sd_diskinit(); }
+void diskrw(struct buf *b, int write) { k230_sd_diskrw(b, write); }
+#elif defined(K230)
 extern uchar ramdisk_start[], ramdisk_end[];
 
 void

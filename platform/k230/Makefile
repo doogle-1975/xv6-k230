@@ -1,15 +1,33 @@
 TOOLPREFIX ?= riscv64-linux-gnu-
+ROOTFS ?= ramdisk
+ifeq ($(ROOTFS),ramdisk)
 OUT := .local/k230
+DISK_OBJS := $(OUT)/ramdisk.o
+else ifeq ($(ROOTFS),sd)
+OUT := .local/k230-sd
+PLATFLAGS := -DK230_SD_ROOT
+DISK_OBJS := $(OUT)/sd_pio.o $(OUT)/gpt.o $(OUT)/sd_disk.o
+else ifeq ($(ROOTFS),sd-model)
+OUT := .local/k230-sd-model
+PLATFLAGS := -DK230_SD_ROOT -DK230_SD_MODEL
+DISK_OBJS := $(OUT)/sd_pio.o $(OUT)/gpt.o $(OUT)/sd_disk.o
+else ifeq ($(ROOTFS),sd-portable)
+OUT := .local/k230-sd-portable
+PLATFLAGS := -DK230_SD_ROOT -DK230_SD_PORTABLE
+DISK_OBJS := $(OUT)/sd_pio.o $(OUT)/gpt.o $(OUT)/sd_disk.o
+else
+$(error Unknown ROOTFS $(ROOTFS))
+endif
 COMMON := console printk uart kalloc spinlock string main vm proc swtch \
           trampoline trap syscall sysproc bio disk fs log sleeplock file pipe \
           exec sysfile kernelvec plic
 OBJS := $(addprefix $(OUT)/kernel/,$(addsuffix .o,$(COMMON))) \
-        $(OUT)/entry.o $(OUT)/boot.o $(OUT)/ramdisk.o
+        $(OUT)/entry.o $(OUT)/boot.o $(DISK_OBJS)
 CFLAGS := -DK230 -I. -march=rv64imac_zicsr_zifencei -mabi=lp64 \
           -mcmodel=medany -mno-relax -msmall-data-limit=0 -O -g \
           -ffreestanding -fno-builtin -fno-common -fno-pie -fno-stack-protector \
           -fno-omit-frame-pointer -fno-delete-null-pointer-checks \
-          -Wall -Werror -Wno-main -MD -MP
+          -Wall -Werror -Wno-main -MD -MP $(PLATFLAGS)
 CC := $(TOOLPREFIX)gcc
 LD := $(TOOLPREFIX)ld
 PROGRAMS := cat echo forktest grep init kill ln ls mkdir rm sh stressfs \
@@ -20,7 +38,7 @@ $(OBJS) $(ULIB) $(addprefix $(OUT)/user/,$(addsuffix .o,$(PROGRAMS))): platform/
 
 .PHONY: all
 .DEFAULT_GOAL := all
-all: $(OUT)/kernel.elf $(OUT)/kernel.bin $(OUT)/k230.dtb
+all: $(OUT)/kernel.elf $(OUT)/kernel.bin $(OUT)/k230.dtb $(OUT)/fs.img
 
 $(OUT)/kernel.elf: $(OBJS) platform/k230/kernel.ld
 	$(LD) -z max-page-size=4096 -T platform/k230/kernel.ld -Map=$(OUT)/kernel.map -o $@ $(OBJS)
