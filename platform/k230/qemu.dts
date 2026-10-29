@@ -1,0 +1,76 @@
+/dts-v1/;
+
+/* Minimal QEMU 11.1.2 model description, NOT the DongshanPi board DTB.
+ * Hardware register addresses/IRQs follow the SDK; RAM and timer frequency
+ * match hw/riscv/k230.c in the selected simulator release.
+ */
+/ {
+  #address-cells = <2>;
+  #size-cells = <2>;
+  model = "K230 xv6 QEMU probe";
+  compatible = "canaan,kendryte-k230";
+
+  chosen {
+    stdout-path = "/soc/serial@91400000:115200n8";
+  };
+
+  memory@0 {
+    device_type = "memory";
+    reg = <0 0 0 0x80000000>;
+  };
+
+  cpus {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    timebase-frequency = <10000000>;
+    cpu@0 {
+      device_type = "cpu";
+      compatible = "thead,c908", "riscv";
+      reg = <0>;
+      status = "okay";
+      riscv,isa = "rv64imafdc";
+      mmu-type = "riscv,sv39";
+      cpu_intc: interrupt-controller {
+        compatible = "riscv,cpu-intc";
+        interrupt-controller;
+        #interrupt-cells = <1>;
+        #address-cells = <0>;
+      };
+    };
+  };
+
+  soc {
+    compatible = "simple-bus";
+    #address-cells = <2>;
+    #size-cells = <2>;
+    ranges;
+    interrupt-parent = <&plic>;
+
+    plic: interrupt-controller@f00000000 {
+      compatible = "thead,c900-plic";
+      reg = <0xf 0 0 0x400000>;
+      #interrupt-cells = <2>;
+      #address-cells = <0>;
+      interrupt-controller;
+      interrupts-extended = <&cpu_intc 11>, <&cpu_intc 9>;
+      riscv,ndev = <208>;
+    };
+
+    timer@f04000000 {
+      compatible = "thead,c900-clint";
+      reg = <0xf 0x04000000 0 0x10000>;
+      interrupts-extended = <&cpu_intc 3>, <&cpu_intc 7>;
+    };
+
+    serial@91400000 {
+      compatible = "snps,dw-apb-uart";
+      reg = <0 0x91400000 0 0x1000>;
+      interrupts = <16 4>;
+      reg-shift = <2>;
+      reg-io-width = <4>;
+      clock-frequency = <50000000>;
+      current-speed = <115200>;
+      status = "okay";
+    };
+  };
+};

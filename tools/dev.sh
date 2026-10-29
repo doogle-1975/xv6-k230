@@ -20,6 +20,15 @@ case ${1:-help} in
     export TOOLPREFIX="$toolprefix"
     exec /usr/bin/python3 tools/firmware/build.py "${@:2}"
     ;;
+  probe|probe-smoke)
+    source tools/env.sh
+    probe_platform=${PLATFORM:-k230}
+    if [[ $1 == probe-smoke ]]; then probe_platform=k230-qemu; fi
+    make -f platform/k230/probe/Makefile "TOOLPREFIX=$toolprefix" "PLATFORM=$probe_platform"
+    if [[ $1 == probe-smoke ]]; then
+      exec /usr/bin/python3 tests/qemu/probe.py --qemu "$qemu" --firmware "$firmware"
+    fi
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -29,6 +38,7 @@ Development entries available at this checkpoint:
   build / smoke
   check-firmware / prepare-firmware
   rebuild-firmware
+  probe / probe-smoke
 See README.md for this checkpoint.
 HELP
     ;;
