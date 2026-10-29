@@ -12,6 +12,14 @@ case ${1:-help} in
       exec /usr/bin/python3 tests/qemu/smoke.py --qemu "$qemu" --log .local/virt-smoke.log
     fi
     ;;
+  check-firmware|prepare-firmware)
+    exec /usr/bin/python3 tools/firmware/bundle.py "${@:2}"
+    ;;
+  rebuild-firmware)
+    source tools/env.sh
+    export TOOLPREFIX="$toolprefix"
+    exec /usr/bin/python3 tools/firmware/build.py "${@:2}"
+    ;;
   help|-h|--help)
     cat <<'HELP'
 Development entries available at this checkpoint:
@@ -19,6 +27,8 @@ Development entries available at this checkpoint:
   test-qemu
   prepare-toolchain
   build / smoke
+  check-firmware / prepare-firmware
+  rebuild-firmware
 See README.md for this checkpoint.
 HELP
     ;;

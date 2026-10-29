@@ -1,0 +1,14 @@
+{
+  "files": {
+    "include/dt-bindings/reset/canaan-k230-reset.h": "6ee1237d904f573b2e89fc775697a24b6a5c0f9dd69b513396f54187a8e177bb",
+    "include/dt-bindings/gpio/gpio.h": "5423b3866877ead0920ec978b5b072f06087443033a72445b39faed8f288ddc1",
+    "include/dt-bindings/soc/canaan,k230_pm_domains.h": "46c59741a5ad59f3a7c2302e3bac3ffe5e04204247ccc84acbdd8f3de38c7bba",
+    "include/dt-bindings/interrupt-controller/irq.h": "392400a309a54ea5b1a2ac2e52773d3ab68e07323109b9aed88a69fedc74e082",
+    "arch/riscv/boot/dts/canaan/k230_clock_provider.dtsi": "57ff61234b91014c9aa92c96a6306073b3a26846a710e4854098ef7767fcce6a",
+    "arch/riscv/boot/dts/canaan/display-st7701-480x800.dtsi": "bf3f4135710007c3076a85be91f184cfe2664ca8590615e4ef466cb49bd4e12f",
+    "arch/riscv/boot/dts/canaan/k230-canmv-dongshanpi.dts": "731dfa3113981713e67cb54cf77bae8502f8eab6e8519600d509e5515ee0bcb2",
+    "arch/riscv/boot/dts/canaan/k230.dtsi": "944eb3c46cec259dfc697c5fb6f5d3c603ddf0dee8469fa91dff41bdcab50e3f"
+  },
+  "dtb_sha256": "ce674fd312b24ec4543fb79b60222969cd3acbd9848d1c09438f70efeb4e14b9",
+  "source_root": "linux-dts"
+}

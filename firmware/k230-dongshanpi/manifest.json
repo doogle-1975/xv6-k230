@@ -1,0 +1,144 @@
+{
+  "format": "xv6-k230-firmware-v1",
+  "board": "k230-canmv-dongshanpi-lpddr4-2667",
+  "contract": {
+    "opensbi_entry": 0,
+    "kernel_entry": 2097152,
+    "timebase_frequency": 27000000,
+    "env_offset": 1966080,
+    "env_size": 65536,
+    "sd_controller": 1
+  },
+  "origin": {
+    "sdk_commit": "defae778dcf43814713b3b39a9d9a246b311302c",
+    "linux_commit": "c68ba5b7966ff6f905ad829ecd807307b91866c0",
+    "note": "Imported from the clean publication rebuild. Source overlays are already applied in the included complete archives."
+  },
+  "hardware_status": "NOT RUN for these rebuilt firmware bytes; original SD v1 acceptance is historical only",
+  "files": {
+    "LICENSES/OpenSBI.BSD": {
+      "bytes": 1396,
+      "sha256": "82d13fb1bf6bb162629deeea9eb9c117e74548d3b707e478967691fe79a68e21"
+    },
+    "LICENSES/U-Boot/Exceptions": {
+      "bytes": 627,
+      "sha256": "3b4731b3cb8f1920b529d8926446e4a922a025aa9d9278531c511cb9d88cbd65"
+    },
+    "LICENSES/U-Boot/OFL.txt": {
+      "bytes": 4575,
+      "sha256": "8516b9d081305625f6e95c686b396f4d740615df7777d91e4aa5d88437abaecc"
+    },
+    "LICENSES/U-Boot/README": {
+      "bytes": 7288,
+      "sha256": "79feed9f3865276aa9acb7fdc5ea2aba63d2f2502eda0327c10af03c8f639db2"
+    },
+    "LICENSES/U-Boot/bsd-2-clause.txt": {
+      "bytes": 1249,
+      "sha256": "3139f288c2e4cbe4a8c0e8c13c82661f3c798d446e1fbbc27a48a69aa7b4ec0d"
+    },
+    "LICENSES/U-Boot/bsd-3-clause.txt": {
+      "bytes": 1442,
+      "sha256": "e27a3e87706b3aa5ff2e50eaafe2e6ed5397fbf2d7679eaf444a6d000518a3a6"
+    },
+    "LICENSES/U-Boot/bzip2-1.0.6.txt": {
+      "bytes": 1517,
+      "sha256": "c72cc9851b1d24cffd0fa6b26bcbe789fcc0236fd5991d83cf4bee4cafe174fa"
+    },
+    "LICENSES/U-Boot/eCos-2.0.txt": {
+      "bytes": 1864,
+      "sha256": "8fce3e36a3199b788f2662722f105522703ca02c1835847be49d3d2e14db4d63"
+    },
+    "LICENSES/U-Boot/gpl-2.0.txt": {
+      "bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    "LICENSES/U-Boot/ibm-pibs.txt": {
+      "bytes": 849,
+      "sha256": "6c6dae9021bcb77096732327d221ea7d2c4a64e251486db6b1162d43c1e5eba5"
+    },
+    "LICENSES/U-Boot/isc.txt": {
+      "bytes": 822,
+      "sha256": "492e801f1b0632185431472f148885a4fe8e990b10da57b4986a8bcf140a5374"
+    },
+    "LICENSES/U-Boot/lgpl-2.0.txt": {
+      "bytes": 25381,
+      "sha256": "681e386e44a19d7d0674b4320272c90e66b6610b741e7e6305f8219c42e85366"
+    },
+    "LICENSES/U-Boot/lgpl-2.1.txt": {
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    "LICENSES/U-Boot/mit.txt": {
+      "bytes": 1073,
+      "sha256": "bd53240dd357ae51323b0522fa033d79e1d947178bc4811f8a02101d30855946"
+    },
+    "LICENSES/U-Boot/r8a779x_usb3.txt": {
+      "bytes": 1451,
+      "sha256": "794f8cda805228ea982b00c3b3041dcd955661c9dee0004538c8c01aceb33945"
+    },
+    "LICENSES/U-Boot/x11.txt": {
+      "bytes": 1337,
+      "sha256": "0241716e5d707404629340065210a959a40831c5632d3defb16c13193410bd57"
+    },
+    "LICENSES/board-GPL-2.0.txt": {
+      "bytes": 18729,
+      "sha256": "f6b78c087c3ebdf0f3c13415070dd480a3f35d8fc76f3d02180a407c1c812f79"
+    },
+    "LICENSES/board-MIT.txt": {
+      "bytes": 1372,
+      "sha256": "323c587d0ccf10e376f8bf9a7f31fb4ca6078105194b42e0b1e0ee2bc9bde71f"
+    },
+    "board.dtb": {
+      "bytes": 55348,
+      "sha256": "ce674fd312b24ec4543fb79b60222969cd3acbd9848d1c09438f70efeb4e14b9"
+    },
+    "fw_jump.bin": {
+      "bytes": 270712,
+      "sha256": "5f220e1ef669d14cb13e3856145376d1896f584811273ea030ec81263fa813ad"
+    },
+    "fw_jump.elf": {
+      "bytes": 1201424,
+      "sha256": "e2d61c75d939fc1896d0d4f1de832e80e0e3139e0a0ecea751c6d23baf4be9fe"
+    },
+    "sources/board-dts.tar.gz": {
+      "bytes": 18300,
+      "sha256": "a1d56a87caa6693a31cf0ab617c333a6721b86b7a6acd612004f90cc75c5f94d"
+    },
+    "sources/board-source.json": {
+      "bytes": 1105,
+      "sha256": "57e87c2357d1af3bd3bcc7ff553cd74e9bb90a55fb1809387d8b5a9d3e45aa0d"
+    },
+    "sources/opensbi-build.json": {
+      "bytes": 2270,
+      "sha256": "67eb4dd5a7e351d9753ba735957c3ffb81b3753ebcecbeb1ff894d3f934a5a20"
+    },
+    "sources/opensbi.tar.gz": {
+      "bytes": 418843,
+      "sha256": "ca6a6b48db2005d6e1a4629d5cda35bd682464d11c9356e8501aa69cdff02569"
+    },
+    "sources/origin-inputs.json": {
+      "bytes": 38179,
+      "sha256": "b94d64ae65d194e81191a8fce7cb7086b812759836a6439d20eead16bd0ea008"
+    },
+    "sources/uboot-build.json": {
+      "bytes": 37145,
+      "sha256": "0f3814b08e11bdab423680321dc7e132be58385d2c9aec2b6c127265e0936c97"
+    },
+    "sources/uboot.tar.gz": {
+      "bytes": 26231411,
+      "sha256": "be74b020f39faa4dc5638908b528cf6cf0300df777d807fe72e83df66233fade"
+    },
+    "spl.bin": {
+      "bytes": 206612,
+      "sha256": "943eb1ab3dd65c757b5f7d85f80964277e23460f41b8dbbfe44a9a018c7db227"
+    },
+    "uboot.config": {
+      "bytes": 41342,
+      "sha256": "67d915f2578217242439d4e1270e05b18df3720cd42c761474dd2804fe6c612f"
+    },
+    "uboot.img": {
+      "bytes": 349084,
+      "sha256": "e166e35799d0335ce9bb8fab7fecc7d732d0144e4738edbfbd2b2467179593c8"
+    }
+  }
+}

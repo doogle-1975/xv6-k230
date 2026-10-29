@@ -1,0 +1,23 @@
+{
+  "sdk_expected_commit": "defae778dcf43814713b3b39a9d9a246b311302c",
+  "inputs": {
+    "dl/opensbi/opensbi-1.4.tar.gz": "319b62a4186fbce9b81a0c5f0ec9f003a10c808397a72138bc9745d9b87b1eb1",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/include/sbi/sbi_hart.h": "00cc90846bf4d390091494692129d3466a04ed9e572abe18ee0d359d334c7273",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/lib/sbi/sbi_hart.c": "80649755a52a2d4825bfbcb9508fa27ad03cb18108f6b49fde01198c440a821d",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/lib/sbi/sbi_init.c": "a0a4580afb70806c2608e9fa6ad4d2a70163cff9b53a94111866c428e01ed7fd",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/platform/generic/configs/defconfig": "cbb1066265193d051318484f1941aa9e9fc247ac961edc06e5d482ba31346020",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/platform/generic/include/thead/c9xx_encoding.h": "198e801ea5628f2c52c9b38109fe6d14e9aa20808011df3f73a12c40a1359c37",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/platform/generic/include/thead/c9xx_errata.h": "1a321f4467ad19c829c722ab502ce589e28ea784b75eadda6ff2449ae6170ae8",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/platform/generic/thead/objects.mk": "46725c5bab5a8a87df52ae20a103677ae885120c782e2b8ae16868fc1e765e21",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/platform/generic/thead/thead-generic.c": "0cff8491a9c4567a00f1ecec6bceacbba30b9e5cd9703b2eb8617b5e36d181d6",
+    "buildroot-overlay/boot/opensbi/opensbi-1.4-overlay/platform/generic/thead/thead_c9xx_disable_maee.c": "c3f652d1ee1ef590cb2462322b78f44691e07a345be4ded52f621be4ca49983c"
+  },
+  "source_tree_sha256": "a023820e5c8f0504ba5746a67fde63fd2391d24dbd70a66cd099dbe99c0b17e0",
+  "outputs": {
+    "platform/generic/firmware/fw_jump.bin": "5f220e1ef669d14cb13e3856145376d1896f584811273ea030ec81263fa813ad",
+    "platform/generic/firmware/fw_jump.elf": "e2d61c75d939fc1896d0d4f1de832e80e0e3139e0a0ecea751c6d23baf4be9fe"
+  },
+  "compiler": "riscv64-unknown-linux-gnu-gcc (Xuantie-900 linux-6.6.0 glibc gcc Toolchain V3.0.2 B-20250410) 14.1.1 20240710",
+  "hardware_status": "NOT RUN: a fresh firmware build is a new candidate",
+  "provenance_only": "Historical origin; no SDK is read to use or rebuild this directory."
+}

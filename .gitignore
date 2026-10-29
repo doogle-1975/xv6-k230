@@ -14,3 +14,6 @@ TAGS
 .local/
 .cache/
 __pycache__/
+
+# Fixed board firmware is intentionally versioned.
+!/firmware/k230-dongshanpi/uboot.img
